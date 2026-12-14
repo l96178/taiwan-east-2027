@@ -30,11 +30,9 @@ a{color:inherit}
 button{font:inherit;color:inherit}
 .band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-.top{position:relative;overflow:hidden;padding-bottom:clamp(96px,11vw,140px);background:linear-gradient(180deg,#58afea 0%,#97cff5 55%,#dcf0fc 100%)}
+.top{position:relative;overflow:hidden;padding-bottom:clamp(72px,8vw,104px);background:linear-gradient(180deg,#58afea 0%,#97cff5 55%,#dcf0fc 100%)}
 .peaks{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(80px,10vw,130px);display:block}
-.hero{position:relative;z-index:1;display:grid;gap:20px;grid-template-areas:"intro" "photo" "book" "policy"}
-@media(min-width:900px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);grid-template-rows:auto auto 1fr;align-items:start;column-gap:36px;grid-template-areas:"intro photo" "book photo" "policy photo"}}
-.intro{grid-area:intro}.policy{grid-area:policy}.photo{grid-area:photo}.book{grid-area:book}
+.hero{position:relative;z-index:1}
 .eyebrow{margin:0 0 6px;font:700 15px "Barlow Semi Condensed","Noto Sans TC",sans-serif;letter-spacing:.08em;color:#14476f}
 .top h1{font-weight:900;font-size:clamp(30px,4.6vw,48px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
 .top p.lede{margin:0 0 16px;color:#173a55}
@@ -43,13 +41,7 @@ button{font:inherit;color:inherit}
 .tiles li{background:rgba(255,255,255,.72);border-radius:14px;padding:10px 12px;text-align:center;display:flex;flex-direction:column;justify-content:center;min-height:78px}
 .tiles b{font-weight:900;font-size:clamp(18px,2.2vw,24px);line-height:1.2}
 .tiles small{font-size:14px;color:var(--mute);margin-top:2px}
-.photo{margin:0}.photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:16px;box-shadow:0 10px 26px rgba(20,90,150,.25)}
-.photo figcaption,.ph figcaption{font-size:12px;color:#2d5170;margin-top:4px;text-align:right}
-.book{background:rgba(255,255,255,.82);border-radius:16px;padding:14px 16px;font-size:15px}
-.book b{display:block;font-size:16px;margin-bottom:4px}
-.book p{margin:4px 0}
-.book ul{margin:4px 0 6px;padding-left:1.2em}
-.book li{margin:4px 0}
+.ph figcaption{font-size:12px;color:#2d5170;margin-top:4px;text-align:right}
 .ldl{display:grid;gap:14px;margin-top:14px}
 .ldg{background:var(--ice);border-radius:16px;padding:16px 18px}
 .ldg h4{margin:0 0 8px;font-size:19px;font-weight:900}
@@ -134,11 +126,6 @@ aside .lg li{font-size:14px}
 }
 .bul{margin:0;padding-left:1.2em}.bul li{margin:6px 0}
 .notes{margin-top:18px}
-.policy{margin:12px 0 0;background:rgba(255,255,255,.6);border-radius:14px;padding:10px 14px;font-size:14.5px;color:#173a55}
-.policy b.ph{font-weight:900;margin-right:6px}
-.policy ul{margin:4px 0 0;padding-left:1.2em}
-.policy li{margin:2px 0}
-.vnote{font-size:13px;color:#2d5170;margin:8px 0 0}
 .subsec{margin-top:22px}
 .subsec h3{font-size:20px;font-weight:900;margin:0 0 6px}
 .subsec p{margin:6px 0;font-size:15.5px}
@@ -176,9 +163,6 @@ thead th{background:var(--ice)}
       <p class="lede" id="hMeta"></p>
       <ul class="tiles" id="tiles"></ul>
     </div>
-    <figure class="photo" id="photo"></figure>
-    <div class="book" id="book"></div>
-    <div class="policy" id="policy"></div>
   </div>
   <svg class="peaks" viewBox="0 0 1200 130" preserveAspectRatio="none" aria-hidden="true"><path fill="#e4f2fc" d="M0 130V72L120 30L230 78L350 18L480 82L610 34L730 86L870 22L1010 80L1110 44L1200 70V130Z"/><path fill="#cfe6f6" d="M350 18L480 82L400 82ZM870 22L1010 80L925 80ZM120 30L230 78L160 78Z"/><path fill="#ffffff" d="M0 130V98L170 58L310 104L460 62L630 108L790 60L950 104L1090 68L1200 98V130Z"/></svg>
 </header>
@@ -282,9 +266,6 @@ function drawMap(el,sel){
 $('hTitle').textContent=T.heading||T.title;document.title=T.title;
 $('hEye').textContent=T.eyebrow;$('hMeta').textContent=T.meta;
 $('tiles').innerHTML=T.tiles.map(t=>'<li><b>'+esc(t.value)+'</b>'+(t.label?'<small>'+esc(t.label)+'</small>':'')+'</li>').join('');
-$('photo').innerHTML='<img src="'+esc(T.hero.src)+'" alt="'+esc(T.hero.alt)+'" width="1400" height="933"><figcaption>'+esc(T.hero.credit)+'</figcaption>';
-$('book').innerHTML='<b>'+esc(T.book.lead)+'</b>'+(T.book.text?rich(T.book.text):(T.book.intro?'<p>'+rich(T.book.intro)+'</p>':'')+(T.book.items?'<ul>'+T.book.items.map(x=>'<li>'+rich(x)+'</li>').join('')+'</ul>':'')+(T.book.outro?'<p>'+rich(T.book.outro)+'</p>':''));
-if(T.policy)$('policy').innerHTML='<b class="ph">'+rich(T.policy.heading)+'</b><ul>'+T.policy.items.map(x=>'<li>'+rich(x)+'</li>').join('')+'</ul>'+(T.versionNote||[]).map(x=>'<p class="vnote">'+rich(x)+'</p>').join('');else $('policy').hidden=true;
 $('mapH').textContent=T.mapSection.heading;$('mapCap').textContent=T.mapSection.caption;$('mapNote').textContent=T.mapSection.note;
 let sel='all';
 const seg=$('seg'),lg=$('lg'),ov=$('ov'),mapEl=document.querySelector('.mapcard');
