@@ -75,6 +75,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .day{display:grid;gap:28px}
 @media(min-width:900px){.day{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+@media(min-width:900px){.day.solo{grid-template-columns:minmax(0,1fr);max-width:960px;margin:0 auto}}
 .kick{margin:0;font:700 18px "Barlow Semi Condensed","Noto Sans TC",sans-serif;color:var(--sky);letter-spacing:.04em}
 .day h2,.page h2{font-weight:900;font-size:clamp(26px,3.4vw,36px);line-height:1.15;margin:0 0 4px}
 .sub{color:var(--mute);margin:0 0 16px}
@@ -97,8 +98,6 @@ a[target=_blank]::after{content:'↗';font-size:.85em;margin-left:2px;color:var(
 .card+.card,.card+.ph,.ph+.card{margin-top:16px}
 .card h3{margin:0 0 8px;font-size:17px}
 .card p{margin:0 0 10px}.card p:last-child{margin:0}
-.mini{background:#cde6f6;border-radius:12px;overflow:hidden;margin:0 0 4px}
-.mini svg{display:block;width:100%;height:auto;max-height:70vh;margin:0 auto}
 dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px}
 dt{color:var(--mute);white-space:nowrap}
 dd{margin:0;font-weight:500}
@@ -194,39 +193,28 @@ function smooth(pts){let d='M'+f1(pts[0][0])+','+f1(pts[0][1]);
     d+='C'+f1(p1[0]+(p2[0]-p0[0])/6)+','+f1(p1[1]+(p2[1]-p0[1])/6)+','+f1(p2[0]-(p3[0]-p1[0])/6)+','+f1(p2[1]-(p3[1]-p1[1])/6)+','+f1(p2[0])+','+f1(p2[1])}
   return d}
 const FULL=(()=>{const a=P(119.64,25.40),b=P(122.12,21.86);return [a[0],a[1],b[0]-a[0],b[1]-a[1]]})();
-function cropBox(ids){
-  const pts=[];MP.routes.filter(r=>ids.includes(r.id)).forEach(r=>r.pts.forEach(p=>pts.push(p)));
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;pts.forEach(([lo,la])=>{const [x,y]=P(lo,la);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
-  const minSpan=60; // 最小範圍（地圖座標），小圈路線才看得到周邊海岸
-  if(x1-x0<minSpan){const c=(x0+x1)/2;x0=c-minSpan/2;x1=c+minSpan/2}
-  if(y1-y0<minSpan){const c=(y0+y1)/2;y0=c-minSpan/2;y1=c+minSpan/2}
-  const pad=44;x0-=pad+36;x1+=pad+30;y0-=pad;y1+=pad+40;
-  let w=x1-x0,h=y1-y0;const asp=.7; // 寬至少是高的 0.7 倍，不要太瘦
-  if(w/h<asp){const nw=h*asp;x0-=(nw-w)/2;w=nw}
-  return [x0,y0,w,h]}
-function drawMap(el,sel,crop){
-  const vb=crop?cropBox(crop):FULL;
+function drawMap(el,sel){
+  const vb=FULL;
   el.setAttribute('viewBox',vb.map(f1).join(' '));
   el.style.aspectRatio=(vb[2]/vb[3]).toFixed(4);
   const r=el.getBoundingClientRect(),W=r.width||el.parentNode.clientWidth||340,H=r.height||W*vb[3]/vb[2];
   const u=1/Math.min(W/vb[2],H/vb[3]); // 1 螢幕 px = u 個地圖單位
   const on=id=>sel==='all'||sel===id||(Array.isArray(sel)&&sel.includes(id));
   const txt=(x,y,t,size,wt,fill,anchor,halo)=>'<text x="'+f1(x)+'" y="'+f1(y)+'" text-anchor="'+anchor+'" font-size="'+f1(size*u)+'" font-weight="'+wt+'" fill="'+fill+'" stroke="'+halo+'" stroke-width="'+f1(4*u)+'" stroke-linejoin="round" paint-order="stroke" font-family="Noto Sans TC,system-ui,sans-serif">'+esc(t)+'</text>';
-  let s='<defs><filter id="shd'+(crop?'m':'o')+'" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="'+f1(2*u)+'" stdDeviation="'+f1(3*u)+'" flood-color="#2b5c82" flood-opacity=".28"/></filter></defs>';
+  let s='<defs><filter id="shd" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="'+f1(2*u)+'" stdDeviation="'+f1(3*u)+'" flood-color="#2b5c82" flood-opacity=".28"/></filter></defs>';
   s+='<rect x="'+f1(vb[0]-5)+'" y="'+f1(vb[1]-5)+'" width="'+f1(vb[2]+10)+'" height="'+f1(vb[3]+10)+'" fill="'+SEA+'"/>';
   s+='<path d="'+G.outline+'" fill="none" stroke="#e6f3fb" stroke-width="'+f1(16*u)+'" stroke-linejoin="round" opacity=".75"/>';
-  s+='<path d="'+G.outline+'" fill="'+LAND+'" stroke="'+COAST+'" stroke-width="'+f1(1.2*u)+'" stroke-linejoin="round" filter="url(#shd'+(crop?'m':'o')+')"/>';
+  s+='<path d="'+G.outline+'" fill="'+LAND+'" stroke="'+COAST+'" stroke-width="'+f1(1.2*u)+'" stroke-linejoin="round" filter="url(#shd)"/>';
   s+='<path d="'+G.counties+'" fill="none" stroke="#e4dbc4" stroke-width="'+f1(.9*u)+'" stroke-linejoin="round" stroke-linecap="round"/>';
   s+='<path d="'+G.outline+'" fill="none" stroke="'+COAST+'" stroke-width="'+f1(1.2*u)+'" stroke-linejoin="round"/>';
   const lp=(lon,lat)=>P(lon,lat);
-  if(!crop){
+  {
     s+=txt(...lp(119.97,24.55),'台灣',13,500,MUTE,'middle',SEA)+txt(lp(119.97,24.55)[0],lp(119.97,24.55)[1]+16*u,'海峽',13,500,MUTE,'middle',SEA);
     s+=txt(...lp(121.93,23.3),'太平洋',13,500,MUTE,'middle',SEA);
   }
   const order=MP.routes.slice().sort((a,b)=>(on(a.id)?1:0)-(on(b.id)?1:0));
   const arrows=[];
   order.forEach(rt=>{
-    if(crop&&!on(rt.id))return;
     const pts=rt.pts.map(p=>P(p[0],p[1])),d=smooth(pts),act=on(rt.id),w=(act?5:3.2)*u;
     const dash=rt.dash?(act?(8*u).toFixed(1)+' '+(7*u).toFixed(1):(5*u).toFixed(1)+' '+(6*u).toFixed(1)):'';
     s+='<path d="'+d+'" fill="none" stroke="#fff" stroke-width="'+f1(w+3.2*u)+'" stroke-linecap="round" stroke-linejoin="round" opacity="'+(act?.9:.25)+'"/>';
@@ -236,7 +224,7 @@ function drawMap(el,sel,crop){
   // 地點
   Object.values(MP.places).forEach(p=>{
     const [x,y]=P(p.lon,p.lat);
-    if(crop&&p.via&&!on('d1'))return;
+    if(p.via&&!on('d1'))return;
     if(p.stay)s+='<circle cx="'+f1(x)+'" cy="'+f1(y)+'" r="'+f1(11*u)+'" fill="none" stroke="'+INK+'" stroke-width="'+f1(1.8*u)+'"/>';
     s+='<circle cx="'+f1(x)+'" cy="'+f1(y)+'" r="'+f1(6*u)+'" fill="'+LAND+'" stroke="'+INK+'" stroke-width="'+f1(2.6*u)+'"/>';
     const [dx,dy,an]=p.label;
@@ -259,7 +247,7 @@ function drawMap(el,sel,crop){
   el.innerHTML=s;
   // 方向箭頭
   const ag=el.querySelector('#arrows'),pos={d2:[.3]};let a='';
-  el.querySelectorAll('path.rt').forEach(pe=>{const id=pe.dataset.id;if(crop?false:!on(id))return;
+  el.querySelectorAll('path.rt').forEach(pe=>{const id=pe.dataset.id;if(!on(id))return;
     const L=pe.getTotalLength(),rt=MP.routes.find(r=>r.id===id);
     (pos[id]||[.3,.7]).forEach(fr=>{const l=L*fr,p=pe.getPointAtLength(l),q=pe.getPointAtLength(Math.min(L,l+3*u)),ang=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
       a+='<path d="M9,0 L-6,-6.5 L-2.5,0 L-6,6.5 Z" fill="'+rt.color+'" stroke="#fff" stroke-width="1.3" transform="translate('+f1(p.x)+','+f1(p.y)+') rotate('+f1(ang)+') scale('+f1(u*.95)+')"/>'})});
@@ -290,7 +278,7 @@ const tabs=$('tabs'),view=$('view');
 const TRIP_DAYS={'2027-01-14':'d1','2027-01-15':'d2','2027-01-16':'d3','2027-01-17':'d4'};
 const todayId=(()=>{const n=new Date(Date.now()+8*36e5).toISOString().slice(0,10);return TRIP_DAYS[n]||null})();
 tabs.innerHTML=TABS.map(t=>'<button class="tab" role="tab" id="tab-'+t.id+'" data-t="'+t.id+'" aria-selected="false"><b>'+esc(t.tab)+(t.id===todayId?'<em class="today" style="font-style:normal">今天</em>':'')+'</b><span>'+esc(t.sub)+'</span></button>').join('');
-let cur=null,miniCrop=null;
+let cur=null;
 const rowHtml=r=>{
   let w=esc(String(r.when)).replace(/～/g,'～<wbr>').replace(/點多～<wbr>/g,'點多～');
   const ti=bold(r.href?'<a href="'+esc(r.href)+'" target="_blank" rel="noopener">'+tbc(esc(r.title))+'</a>':tbc(esc(r.title)));
@@ -302,9 +290,8 @@ function dayView(d,i){
   view.innerHTML='<div class="wrap day"><section><p class="kick">'+esc(d.tab)+' · '+esc(d.date)+'</p><h2>'+esc(d.title)+'</h2><p class="sub">'+rich(d.caption)+'</p><ul class="list">'+d.rows.map(rowHtml).join('')+'</ul>'+
     (d.notes&&d.notes.length?'<div class="notes">'+d.notes.map(n=>'<p>'+rich(n)+'</p>').join('')+'</div>':'')+(d.subsections||[]).map(subHtml).join('')+
     '<div class="dnav"><button type="button" class="pv" data-go="'+(prev?prev.id:'')+'"'+(prev?'':' disabled')+'>'+(prev?'‹ '+esc(prev.tab):'')+'</button><button type="button" class="nx" data-go="'+(next?next.id:'stay')+'">'+(next?esc(next.tab)+' ›':'住宿比較 ›')+'</button></div></section>'+
-    '<aside><div class="card"><h3>今天的路線</h3><div class="mini"><svg id="dm" role="img" aria-label="'+esc(d.tab)+' 路線示意圖"></svg></div></div>'+
-    '<div class="card"><dl>'+d.props.map(p=>'<dt>'+esc(p.label)+'</dt><dd>'+rich(p.value)+'</dd>').join('')+'</dl></div>'+(img?'<div style="margin-top:16px">'+img+'</div>':'')+'</aside></div>';
-  miniCrop=d.id;drawMap($('dm'),d.id,[d.id]);
+    (d.props.length||d.image?'<aside>'+(d.props.length?'<div class="card"><dl>'+d.props.map(p=>'<dt>'+esc(p.label)+'</dt><dd>'+rich(p.value)+'</dd>').join('')+'</dl></div>':'')+(img?'<div style="margin-top:16px">'+img+'</div>':'')+'</aside>':'')+'</div>';
+  if(!d.props.length&&!d.image)view.querySelector('.day').classList.add('solo');
 }
 const subHtml=sb=>'<div class="subsec"><h3>'+rich(sb.heading)+'</h3>'+(sb.intro||[]).map(n=>'<p>'+rich(n)+'</p>').join('')+(sb.table?'<div class="cards">'+sb.table.rows.map(r=>'<div class="sc"><h4>'+rich(r[0])+'</h4><dl>'+r.slice(1).map((c,j)=>'<dt>'+esc(sb.table.columns[j+1])+'</dt><dd>'+rich(c)+'</dd>').join('')+'</dl></div>').join('')+'</div>':'')+(sb.notes||[]).map(n=>'<p class="src">'+rich(n)+'</p>').join('')+'</div>';
 const tableHtml=L=>'<h3 class="grp">'+esc(L.heading)+'</h3><p class="cap">'+esc(L.caption)+'</p><div class="tw"><table class="stack"><thead><tr>'+L.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+L.rows.map(r=>'<tr>'+r.map((c,j)=>'<td data-l="'+esc(L.columns[j])+'">'+rich(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(L.notes||[]).map(n=>'<p class="t">'+rich(n)+'</p>').join('');
@@ -319,7 +306,7 @@ function drawPack(){const g=T.tips[T.tips.length-1].items,nd=g.filter(x=>pk[x]).
   $('pk').innerHTML=g.map(x=>'<li><button type="button" class="pk '+(pk[x]?'ok':'')+'" data-p="'+esc(x)+'" aria-pressed="'+!!pk[x]+'">'+(pk[x]?'已準備':'未準備')+'</button><span class="tx">'+rich(x)+'</span></li>').join('')}
 function render(){
   tabs.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===cur));
-  const i=T.days.findIndex(d=>d.id===cur);miniCrop=null;
+  const i=T.days.findIndex(d=>d.id===cur);
   if(i>=0)dayView(T.days[i],i);else if(cur==='stay')stayView();else tipsView();
   const tb=$('tab-'+cur);if(tb)tabs.scrollTo({left:tb.offsetLeft-16,behavior:'auto'});
 }
@@ -333,7 +320,7 @@ const fromHash=()=>{const h=location.hash.slice(1);return TABS.some(t=>t.id===h)
 window.addEventListener('popstate',()=>{const h=fromHash();if(h!==cur){cur=h;render()}});
 $('foot').innerHTML=rich(T.footnote)+'　地圖是示意圖，開車請用導航。';
 cur=fromHash();render();drawOv();
-let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{drawOv();if(miniCrop&&$('dm'))drawMap($('dm'),miniCrop,[miniCrop])},120)}).observe(document.body);
+let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{drawOv();},120)}).observe(document.body);
 new IntersectionObserver(e=>tabs.classList.toggle('stuck',!e[0].isIntersecting),{rootMargin:'-1px 0px 0px 0px'}).observe(document.querySelector('header.top'));
 })();
 
