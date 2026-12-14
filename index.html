@@ -32,9 +32,9 @@ button{font:inherit;color:inherit}
 .wrap{max-width:1240px;margin:0 auto}
 .top{position:relative;overflow:hidden;padding-bottom:clamp(96px,11vw,140px);background:linear-gradient(180deg,#58afea 0%,#97cff5 55%,#dcf0fc 100%)}
 .peaks{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(80px,10vw,130px);display:block}
-.hero{position:relative;z-index:1;display:grid;gap:20px;grid-template-areas:"intro" "map" "photo" "book" "policy"}
-@media(min-width:900px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);grid-template-rows:auto auto 1fr;align-items:start;column-gap:36px;grid-template-areas:"intro map" "photo map" "book map" "policy map"}}
-.intro{grid-area:intro}.policy{grid-area:policy}.mapcard{grid-area:map}.photo{grid-area:photo}.book{grid-area:book}
+.hero{position:relative;z-index:1;display:grid;gap:20px;grid-template-areas:"intro" "photo" "book" "policy"}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);grid-template-rows:auto auto 1fr;align-items:start;column-gap:36px;grid-template-areas:"intro photo" "book photo" "policy photo"}}
+.intro{grid-area:intro}.policy{grid-area:policy}.photo{grid-area:photo}.book{grid-area:book}
 .eyebrow{margin:0 0 6px;font:700 15px "Barlow Semi Condensed","Noto Sans TC",sans-serif;letter-spacing:.08em;color:#14476f}
 .top h1{font-weight:900;font-size:clamp(30px,4.6vw,48px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
 .top p.lede{margin:0 0 16px;color:#173a55}
@@ -75,7 +75,6 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .day{display:grid;gap:28px}
 @media(min-width:900px){.day{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
-@media(min-width:900px){.day.solo{grid-template-columns:minmax(0,1fr);max-width:960px;margin:0 auto}}
 .kick{margin:0;font:700 18px "Barlow Semi Condensed","Noto Sans TC",sans-serif;color:var(--sky);letter-spacing:.04em}
 .day h2,.page h2{font-weight:900;font-size:clamp(26px,3.4vw,36px);line-height:1.15;margin:0 0 4px}
 .sub{color:var(--mute);margin:0 0 16px}
@@ -101,7 +100,26 @@ a[target=_blank]::after{content:'↗';font-size:.85em;margin-left:2px;color:var(
 dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px}
 dt{color:var(--mute);white-space:nowrap}
 dd{margin:0;font-weight:500}
-@media(min-width:900px){aside{position:sticky;top:76px;align-self:start}}
+.day{grid-template-areas:"side" "main"}
+.day>section{grid-area:main}.day>aside{grid-area:side}
+@media(min-width:900px){
+ .day{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"main side";gap:32px}
+ aside{position:static}
+ aside{align-self:stretch}
+ aside .mapcard{position:sticky;top:calc(var(--tabh,68px) + 12px);z-index:2}
+}
+#mapSlot{display:contents}
+aside .mapcard{background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px rgba(20,90,150,.10);padding:14px}
+aside .mapcard h2{font-size:19px}
+aside .card,aside .ph{margin-top:16px}
+aside .lg li{font-size:14px}
+@media(min-width:900px){
+ aside .mapcard{padding:12px 14px}
+ aside .mapcard .cap,aside .mapnote{display:none}
+ aside .lg{margin-top:6px}
+ aside .lg li{font-size:12.5px;line-height:1.35;padding:1px 0}
+ aside .mapbox svg{max-height:max(220px,calc(100vh - var(--tabh,68px) - 292px));width:auto;max-width:100%}
+}
 .notes{margin-top:18px}
 .policy{margin:12px 0 0;background:rgba(255,255,255,.6);border-radius:14px;padding:10px 14px;font-size:14.5px;color:#173a55}
 .policy b.ph{font-weight:900;margin-right:6px}
@@ -154,6 +172,14 @@ button.pk.ok{background:var(--ok);border-color:var(--ok);color:#fff}
       <p class="lede" id="hMeta"></p>
       <ul class="tiles" id="tiles"></ul>
     </div>
+    <figure class="photo" id="photo"></figure>
+    <div class="book" id="book"></div>
+    <div class="policy" id="policy"></div>
+  </div>
+  <svg class="peaks" viewBox="0 0 1200 130" preserveAspectRatio="none" aria-hidden="true"><path fill="#e4f2fc" d="M0 130V72L120 30L230 78L350 18L480 82L610 34L730 86L870 22L1010 80L1110 44L1200 70V130Z"/><path fill="#cfe6f6" d="M350 18L480 82L400 82ZM870 22L1010 80L925 80ZM120 30L230 78L160 78Z"/><path fill="#ffffff" d="M0 130V98L170 58L310 104L460 62L630 108L790 60L950 104L1090 68L1200 98V130Z"/></svg>
+</header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="日期與資料"></nav>
+<div id="mapPark" hidden>
     <section class="mapcard" aria-labelledby="mapH">
       <h2 id="mapH"></h2>
       <p class="cap" id="mapCap"></p>
@@ -162,13 +188,7 @@ button.pk.ok{background:var(--ok);border-color:var(--ok);color:#fff}
       <ul class="lg" id="lg"></ul>
       <p class="mapnote" id="mapNote"></p>
     </section>
-    <figure class="photo" id="photo"></figure>
-    <div class="book" id="book"></div>
-    <div class="policy" id="policy"></div>
   </div>
-  <svg class="peaks" viewBox="0 0 1200 130" preserveAspectRatio="none" aria-hidden="true"><path fill="#e4f2fc" d="M0 130V72L120 30L230 78L350 18L480 82L610 34L730 86L870 22L1010 80L1110 44L1200 70V130Z"/><path fill="#cfe6f6" d="M350 18L480 82L400 82ZM870 22L1010 80L925 80ZM120 30L230 78L160 78Z"/><path fill="#ffffff" d="M0 130V98L170 58L310 104L460 62L630 108L790 60L950 104L1090 68L1200 98V130Z"/></svg>
-</header>
-<nav class="tabs" id="tabs" role="tablist" aria-label="日期與資料"></nav>
 <main class="band pad" id="view"></main>
 <footer class="band"><div class="wrap foot" id="foot"></div></footer>
 <script src="trip.js"></script>
@@ -263,7 +283,7 @@ $('book').innerHTML='<b>'+esc(T.book.lead)+'</b>'+rich(T.book.text);
 if(T.policy)$('policy').innerHTML='<b class="ph">'+rich(T.policy.heading)+'</b><ul>'+T.policy.items.map(x=>'<li>'+rich(x)+'</li>').join('')+'</ul>'+(T.versionNote||[]).map(x=>'<p class="vnote">'+rich(x)+'</p>').join('');else $('policy').hidden=true;
 $('mapH').textContent=T.mapSection.heading;$('mapCap').textContent=T.mapSection.caption;$('mapNote').textContent=T.mapSection.note;
 let sel='all';
-const seg=$('seg'),lg=$('lg'),ov=$('ov');
+const seg=$('seg'),lg=$('lg'),ov=$('ov'),mapEl=document.querySelector('.mapcard');
 seg.innerHTML=[['all','全程','#1673c4']].concat(MP.routes.map(r=>[r.id,r.name,r.color])).map(([k,l,c])=>'<button type="button" data-k="'+k+'" style="--c:'+c+'" aria-pressed="'+(k===sel)+'">'+(k==='all'?'':'<i></i>')+l+'</button>').join('');
 lg.innerHTML=MP.routes.map((r,k)=>'<li data-k="'+r.id+'" style="--c:'+r.color+'"><span class="sw'+(r.dash?' dash':'')+'"></span><span>'+(T.mapSection.routes&&T.mapSection.routes[k]?'<b>'+esc(T.mapSection.routes[k].slice(0,5))+'</b>'+rich(T.mapSection.routes[k].slice(5)):'<b>'+r.name+'</b>　'+esc(r.legend))+'</span></li>').join('');
 function drawOv(){seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===sel));
@@ -290,8 +310,9 @@ function dayView(d,i){
   view.innerHTML='<div class="wrap day"><section><p class="kick">'+esc(d.tab)+' · '+esc(d.date)+'</p><h2>'+esc(d.title)+'</h2><p class="sub">'+rich(d.caption)+'</p><ul class="list">'+d.rows.map(rowHtml).join('')+'</ul>'+
     (d.notes&&d.notes.length?'<div class="notes">'+d.notes.map(n=>'<p>'+rich(n)+'</p>').join('')+'</div>':'')+(d.subsections||[]).map(subHtml).join('')+
     '<div class="dnav"><button type="button" class="pv" data-go="'+(prev?prev.id:'')+'"'+(prev?'':' disabled')+'>'+(prev?'‹ '+esc(prev.tab):'')+'</button><button type="button" class="nx" data-go="'+(next?next.id:'stay')+'">'+(next?esc(next.tab)+' ›':'住宿比較 ›')+'</button></div></section>'+
-    (d.props.length||d.image?'<aside>'+(d.props.length?'<div class="card"><dl>'+d.props.map(p=>'<dt>'+esc(p.label)+'</dt><dd>'+rich(p.value)+'</dd>').join('')+'</dl></div>':'')+(img?'<div style="margin-top:16px">'+img+'</div>':'')+'</aside>':'')+'</div>';
-  if(!d.props.length&&!d.image)view.querySelector('.day').classList.add('solo');
+    '<aside><div id="mapSlot"></div>'+(d.props.length?'<div class="card"><dl>'+d.props.map(p=>'<dt>'+esc(p.label)+'</dt><dd>'+rich(p.value)+'</dd>').join('')+'</dl></div>':'')+(img?'<div style="margin-top:16px">'+img+'</div>':'')+'</aside></div>';
+  $('mapSlot').appendChild(mapEl);
+  sel=d.id;drawOv();fitSide();
 }
 const subHtml=sb=>'<div class="subsec"><h3>'+rich(sb.heading)+'</h3>'+(sb.intro||[]).map(n=>'<p>'+rich(n)+'</p>').join('')+(sb.table?'<div class="cards">'+sb.table.rows.map(r=>'<div class="sc"><h4>'+rich(r[0])+'</h4><dl>'+r.slice(1).map((c,j)=>'<dt>'+esc(sb.table.columns[j+1])+'</dt><dd>'+rich(c)+'</dd>').join('')+'</dl></div>').join('')+'</div>':'')+(sb.notes||[]).map(n=>'<p class="src">'+rich(n)+'</p>').join('')+'</div>';
 const tableHtml=L=>'<h3 class="grp">'+esc(L.heading)+'</h3><p class="cap">'+esc(L.caption)+'</p><div class="tw"><table class="stack"><thead><tr>'+L.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+L.rows.map(r=>'<tr>'+r.map((c,j)=>'<td data-l="'+esc(L.columns[j])+'">'+rich(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(L.notes||[]).map(n=>'<p class="t">'+rich(n)+'</p>').join('');
@@ -307,6 +328,7 @@ function drawPack(){const g=T.tips[T.tips.length-1].items,nd=g.filter(x=>pk[x]).
 function render(){
   tabs.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===cur));
   const i=T.days.findIndex(d=>d.id===cur);
+  $('mapPark').appendChild(mapEl);
   if(i>=0)dayView(T.days[i],i);else if(cur==='stay')stayView();else tipsView();
   const tb=$('tab-'+cur);if(tb)tabs.scrollTo({left:tb.offsetLeft-16,behavior:'auto'});
 }
@@ -320,6 +342,13 @@ const fromHash=()=>{const h=location.hash.slice(1);return TABS.some(t=>t.id===h)
 window.addEventListener('popstate',()=>{const h=fromHash();if(h!==cur){cur=h;render()}});
 $('foot').innerHTML=rich(T.footnote)+'　地圖是示意圖，開車請用導航。';
 cur=fromHash();render();drawOv();
+function fitSide(){
+  const th=tabs.offsetHeight;document.documentElement.style.setProperty('--tabh',th+'px');
+  const a=view.querySelector('.day>aside');if(!a)return;
+
+}
+window.addEventListener('resize',fitSide);
+fitSide();
 let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{drawOv();},120)}).observe(document.body);
 new IntersectionObserver(e=>tabs.classList.toggle('stuck',!e[0].isIntersecting),{rootMargin:'-1px 0px 0px 0px'}).observe(document.querySelector('header.top'));
 })();
