@@ -135,7 +135,6 @@ aside .lg li{font-size:14px}
 .sc{background:var(--ice);border-radius:14px;padding:14px}
 .sc h4{margin:0 0 8px;font-size:17px}
 .sc dl{grid-template-columns:auto minmax(0,1fr);font-size:14.5px;gap:5px 10px}
-.refs .sc h4{font-size:16px}
 .notes p{background:var(--ice);border-radius:12px;padding:12px 14px;margin:0 0 10px;font-size:15.5px}
 .dnav{display:flex;gap:10px;margin-top:22px}
 .dnav button{flex:1 1 0;min-height:48px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 12px;cursor:pointer;font-weight:700;line-height:1.25}
@@ -148,14 +147,6 @@ aside .lg li{font-size:14px}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
 thead th{background:var(--ice)}
-.bul{margin:0;padding-left:1.2em}.bul li{margin:6px 0}
-.chks{display:grid;gap:8px 20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));list-style:none;margin:0;padding:0}
-.chks li{display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--bg);border-radius:12px;border:1px solid var(--line)}
-.chks .tx{flex:1;min-width:0}
-button.pk{flex:none;font-size:13px;font-weight:700;border-radius:8px;padding:2px 8px;min-height:28px;background:var(--chip);border:1px solid #a8d3f2;cursor:pointer;white-space:nowrap}
-button.pk.ok{background:var(--ok);border-color:var(--ok);color:#fff}
-.prog{font-size:16px;font-weight:700;color:var(--mute);margin-left:10px;white-space:nowrap}
-.prog.all{color:var(--ok)}
 .pad{padding-top:12px}
 .foot{display:block;color:var(--mute);font-size:14px}
 [hidden]{display:none!important}
@@ -293,7 +284,7 @@ seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
 lg.addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;sel=sel===li.dataset.k?'all':li.dataset.k;drawOv()});
 
 /* ---------- 分頁 ---------- */
-const TABS=T.days.map(d=>({id:d.id,tab:d.tab,sub:d.tabSub,date:d.date})).concat([{id:'stay',tab:T.lodgingTab.tab,sub:T.lodgingTab.tabSub},{id:'tips',tab:T.tipsTab.tab,sub:T.tipsTab.tabSub}]);
+const TABS=T.days.map(d=>({id:d.id,tab:d.tab,sub:d.tabSub,date:d.date})).concat([{id:'stay',tab:T.lodgingTab.tab,sub:T.lodgingTab.tabSub}]);
 const tabs=$('tabs'),view=$('view');
 const TRIP_DAYS={'2027-01-14':'d1','2027-01-15':'d2','2027-01-16':'d3','2027-01-17':'d4'};
 const todayId=(()=>{const n=new Date(Date.now()+8*36e5).toISOString().slice(0,10);return TRIP_DAYS[n]||null})();
@@ -317,27 +308,18 @@ function dayView(d,i){
 const subHtml=sb=>'<div class="subsec"><h3>'+rich(sb.heading)+'</h3>'+(sb.intro||[]).map(n=>'<p>'+rich(n)+'</p>').join('')+(sb.table?'<div class="cards">'+sb.table.rows.map(r=>'<div class="sc"><h4>'+rich(r[0])+'</h4><dl>'+r.slice(1).map((c,j)=>'<dt>'+esc(sb.table.columns[j+1])+'</dt><dd>'+rich(c)+'</dd>').join('')+'</dl></div>').join('')+'</div>':'')+(sb.notes||[]).map(n=>'<p class="src">'+rich(n)+'</p>').join('')+'</div>';
 const tableHtml=L=>'<h3 class="grp">'+esc(L.heading)+'</h3><p class="cap">'+esc(L.caption)+'</p><div class="tw"><table class="stack"><thead><tr>'+L.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+L.rows.map(r=>'<tr>'+r.map((c,j)=>'<td data-l="'+esc(L.columns[j])+'">'+rich(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(L.notes||[]).map(n=>'<p class="t">'+rich(n)+'</p>').join('');
 function stayView(){view.innerHTML='<div class="wrap page"><h2>住宿比較</h2>'+T.lodging.map(tableHtml).join('')+'</div>'}
-const PK='tw27-pack';let pk={};try{pk=JSON.parse(localStorage.getItem(PK)||'{}')||{}}catch(e){pk={}}
-function tipsView(){
-  const last=T.tips.length-1;
-  view.innerHTML='<div class="wrap page"><h2>Coco 與小提醒</h2>'+T.tips.map((g,gi)=>gi===last?'':'<h3 class="grp">'+esc(g.heading)+'</h3><ul class="bul">'+g.items.map(x=>'<li>'+rich(x)+'</li>').join('')+'</ul>').join('')+
-    (T.refs?'<h3 class="grp">'+rich(T.refs.heading)+'</h3><div class="cards refs">'+T.refs.table.rows.map(r=>'<div class="sc"><h4>'+rich(r[0])+'</h4><dl>'+r.slice(1).map((c,j)=>'<dt>'+esc(T.refs.table.columns[j+1])+'</dt><dd>'+rich(c)+'</dd>').join('')+'</dl></div>').join('')+'</div>'+(T.refs.notes||[]).map(n=>'<p class="t">'+rich(n)+'</p>').join(''):'')+(T.changes?'<h3 class="grp">'+esc(T.changes.heading)+'</h3><ul class="bul">'+T.changes.items.map(x=>'<li>'+rich(x)+'</li>').join('')+'</ul>':'')+'<h3 class="grp">'+esc(T.tips[last].heading)+'<span class="prog" id="pkProg"></span></h3><p class="cap">勾選只存在你自己的手機上。</p><ul class="chks" id="pk"></ul></div>';
-  drawPack()}
-function drawPack(){const g=T.tips[T.tips.length-1].items,nd=g.filter(x=>pk[x]).length,p=$('pkProg');if(!p)return;p.textContent='已準備 '+nd+'／'+g.length;p.classList.toggle('all',nd===g.length);
-  $('pk').innerHTML=g.map(x=>'<li><button type="button" class="pk '+(pk[x]?'ok':'')+'" data-p="'+esc(x)+'" aria-pressed="'+!!pk[x]+'">'+(pk[x]?'已準備':'未準備')+'</button><span class="tx">'+rich(x)+'</span></li>').join('')}
 function render(){
   tabs.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===cur));
   const i=T.days.findIndex(d=>d.id===cur);
   $('mapPark').appendChild(mapEl);
-  if(i>=0)dayView(T.days[i],i);else if(cur==='stay')stayView();else tipsView();
+  if(i>=0)dayView(T.days[i],i);else stayView();
   const tb=$('tab-'+cur);if(tb)tabs.scrollTo({left:tb.offsetLeft-16,behavior:'auto'});
 }
 function go(id,push){cur=id;render();if(push)history.pushState(null,'','#'+id);
   const top=tabs.getBoundingClientRect().top;if(top<=0)window.scrollTo({top:tabs.offsetTop,behavior:'auto'})}
 tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b&&b.dataset.t!==cur)go(b.dataset.t,true)});
 tabs.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const ids=TABS.map(t=>t.id),n=ids[(ids.indexOf(cur)+(e.key==='ArrowRight'?1:ids.length-1))%ids.length];go(n,true);$('tab-'+n).focus()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&b.dataset.go)go(b.dataset.go,true);
-  const p=e.target.closest('button[data-p]');if(p){const k=p.dataset.p;if(pk[k])delete pk[k];else pk[k]=1;try{localStorage.setItem(PK,JSON.stringify(pk))}catch(_){}drawPack()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&b.dataset.go)go(b.dataset.go,true);});
 const fromHash=()=>{const h=location.hash.slice(1);return TABS.some(t=>t.id===h)?h:(todayId||'d1')};
 window.addEventListener('popstate',()=>{const h=fromHash();if(h!==cur){cur=h;render()}});
 $('foot').innerHTML=rich(T.footnote)+'　地圖是示意圖，開車請用導航。';
