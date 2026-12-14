@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>花東＋南迴自駕行程</title>
-<meta name="description" content="2027/1/14–1/17 花東＋南迴四天三夜自駕：台北出發，蘇花改、台11 海線，台東住兩晚，走南迴到台南住一晚，再走國道3 回台北。帶小貴賓 Coco。">
+<meta name="description" content="2027/1/14–1/17 花東＋南迴四天三夜自駕：台北出發，蘇花改、台11 海線，花蓮鹽寮住一晚、台東富山住一晚，走南迴到台南住一晚，再走國道3 回台北。帶小貴賓 Coco。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="2027 花東＋南迴自駕行程">
-<meta property="og:description" content="1/14–1/17・台東住兩晚・台南住一晚・帶 Coco。點進來看每天的行程、路線圖和住宿比較。">
+<meta property="og:description" content="1/14–1/17・花蓮住一晚・台東住一晚・台南住一晚・帶 Coco。點進來看每天的行程、路線圖和住宿。">
 <meta property="og:url" content="https://l96178.github.io/taiwan-east-2027/">
 <meta property="og:image" content="https://l96178.github.io/taiwan-east-2027/og.png">
 <meta property="og:image:width" content="1200">
@@ -38,7 +38,8 @@ button{font:inherit;color:inherit}
 .eyebrow{margin:0 0 6px;font:700 15px "Barlow Semi Condensed","Noto Sans TC",sans-serif;letter-spacing:.08em;color:#14476f}
 .top h1{font-weight:900;font-size:clamp(30px,4.6vw,48px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
 .top p.lede{margin:0 0 16px;color:#173a55}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tiles li{background:rgba(255,255,255,.72);border-radius:14px;padding:10px 12px;text-align:center;display:flex;flex-direction:column;justify-content:center;min-height:78px}
 .tiles b{font-weight:900;font-size:clamp(18px,2.2vw,24px);line-height:1.2}
 .tiles small{font-size:14px;color:var(--mute);margin-top:2px}
@@ -46,6 +47,17 @@ button{font:inherit;color:inherit}
 .photo figcaption,.ph figcaption{font-size:12px;color:#2d5170;margin-top:4px;text-align:right}
 .book{background:rgba(255,255,255,.82);border-radius:16px;padding:14px 16px;font-size:15px}
 .book b{display:block;font-size:16px;margin-bottom:4px}
+.book p{margin:4px 0}
+.book ul{margin:4px 0 6px;padding-left:1.2em}
+.book li{margin:4px 0}
+.ldl{display:grid;gap:14px;margin-top:14px}
+.ldg{background:var(--ice);border-radius:16px;padding:16px 18px}
+.ldg h4{margin:0 0 8px;font-size:19px;font-weight:900}
+.ldg ul{margin:0;padding-left:1.2em}
+.ldg li{margin:5px 0}
+.ldg li ul{margin:4px 0 2px}
+.ldg li ul li{font-size:15px}
+@media(min-width:900px){.ldl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mapcard{background:#fff;border-radius:18px;padding:14px;box-shadow:0 14px 34px rgba(20,90,150,.28)}
 .mapcard h2{margin:0 0 2px;font-size:22px;font-weight:900}
 .mapcard .cap{margin:0 0 10px;font-size:14px;color:var(--mute)}
@@ -120,6 +132,7 @@ aside .lg li{font-size:14px}
  aside .lg li{font-size:12.5px;line-height:1.35;padding:1px 0}
  aside .mapbox svg{max-height:max(220px,calc(100vh - var(--tabh,68px) - 292px));width:auto;max-width:100%}
 }
+.bul{margin:0;padding-left:1.2em}.bul li{margin:6px 0}
 .notes{margin-top:18px}
 .policy{margin:12px 0 0;background:rgba(255,255,255,.6);border-radius:14px;padding:10px 14px;font-size:14.5px;color:#173a55}
 .policy b.ph{font-weight:900;margin-right:6px}
@@ -257,7 +270,7 @@ function drawMap(el,sel){
   })});
   el.innerHTML=s;
   // 方向箭頭
-  const ag=el.querySelector('#arrows'),pos={d2:[.3]};let a='';
+  const ag=el.querySelector('#arrows'),pos={};let a='';
   el.querySelectorAll('path.rt').forEach(pe=>{const id=pe.dataset.id;if(!on(id))return;
     const L=pe.getTotalLength(),rt=MP.routes.find(r=>r.id===id);
     (pos[id]||[.3,.7]).forEach(fr=>{const l=L*fr,p=pe.getPointAtLength(l),q=pe.getPointAtLength(Math.min(L,l+3*u)),ang=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
@@ -270,7 +283,7 @@ $('hTitle').textContent=T.heading||T.title;document.title=T.title;
 $('hEye').textContent=T.eyebrow;$('hMeta').textContent=T.meta;
 $('tiles').innerHTML=T.tiles.map(t=>'<li><b>'+esc(t.value)+'</b>'+(t.label?'<small>'+esc(t.label)+'</small>':'')+'</li>').join('');
 $('photo').innerHTML='<img src="'+esc(T.hero.src)+'" alt="'+esc(T.hero.alt)+'" width="1400" height="933"><figcaption>'+esc(T.hero.credit)+'</figcaption>';
-$('book').innerHTML='<b>'+esc(T.book.lead)+'</b>'+rich(T.book.text);
+$('book').innerHTML='<b>'+esc(T.book.lead)+'</b>'+(T.book.text?rich(T.book.text):(T.book.intro?'<p>'+rich(T.book.intro)+'</p>':'')+(T.book.items?'<ul>'+T.book.items.map(x=>'<li>'+rich(x)+'</li>').join('')+'</ul>':'')+(T.book.outro?'<p>'+rich(T.book.outro)+'</p>':''));
 if(T.policy)$('policy').innerHTML='<b class="ph">'+rich(T.policy.heading)+'</b><ul>'+T.policy.items.map(x=>'<li>'+rich(x)+'</li>').join('')+'</ul>'+(T.versionNote||[]).map(x=>'<p class="vnote">'+rich(x)+'</p>').join('');else $('policy').hidden=true;
 $('mapH').textContent=T.mapSection.heading;$('mapCap').textContent=T.mapSection.caption;$('mapNote').textContent=T.mapSection.note;
 let sel='all';
@@ -300,14 +313,18 @@ function dayView(d,i){
   const img=d.image?'<figure class="ph"><img src="'+esc(d.image.src)+'" alt="'+esc(d.image.alt)+'" loading="lazy" width="1400" height="933"><figcaption>'+esc(d.image.caption)+(d.image.credit?'　・　'+esc(d.image.credit):'')+'</figcaption></figure>':'';
   view.innerHTML='<div class="wrap day"><section><p class="kick">'+esc(d.tab)+' · '+esc(d.date)+'</p><h2>'+esc(d.title)+'</h2><p class="sub">'+rich(d.caption)+'</p><ul class="list">'+d.rows.map(rowHtml).join('')+'</ul>'+
     (d.notes&&d.notes.length?'<div class="notes">'+d.notes.map(n=>'<p>'+rich(n)+'</p>').join('')+'</div>':'')+(d.subsections||[]).map(subHtml).join('')+
-    '<div class="dnav"><button type="button" class="pv" data-go="'+(prev?prev.id:'')+'"'+(prev?'':' disabled')+'>'+(prev?'‹ '+esc(prev.tab):'')+'</button><button type="button" class="nx" data-go="'+(next?next.id:'stay')+'">'+(next?esc(next.tab)+' ›':'住宿比較 ›')+'</button></div></section>'+
+    '<div class="dnav"><button type="button" class="pv" data-go="'+(prev?prev.id:'')+'"'+(prev?'':' disabled')+'>'+(prev?'‹ '+esc(prev.tab):'')+'</button><button type="button" class="nx" data-go="'+(next?next.id:'stay')+'">'+(next?esc(next.tab)+' ›':'住宿 ›')+'</button></div></section>'+
     '<aside><div id="mapSlot"></div>'+(d.props.length?'<div class="card"><dl>'+d.props.map(p=>'<dt>'+esc(p.label)+'</dt><dd>'+rich(p.value)+'</dd>').join('')+'</dl></div>':'')+(img?'<div style="margin-top:16px">'+img+'</div>':'')+'</aside></div>';
   $('mapSlot').appendChild(mapEl);
   sel=d.id;drawOv();fitSide();
 }
 const subHtml=sb=>'<div class="subsec"><h3>'+rich(sb.heading)+'</h3>'+(sb.intro||[]).map(n=>'<p>'+rich(n)+'</p>').join('')+(sb.table?'<div class="cards">'+sb.table.rows.map(r=>'<div class="sc"><h4>'+rich(r[0])+'</h4><dl>'+r.slice(1).map((c,j)=>'<dt>'+esc(sb.table.columns[j+1])+'</dt><dd>'+rich(c)+'</dd>').join('')+'</dl></div>').join('')+'</div>':'')+(sb.notes||[]).map(n=>'<p class="src">'+rich(n)+'</p>').join('')+'</div>';
-const tableHtml=L=>'<h3 class="grp">'+esc(L.heading)+'</h3><p class="cap">'+esc(L.caption)+'</p><div class="tw"><table class="stack"><thead><tr>'+L.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+L.rows.map(r=>'<tr>'+r.map((c,j)=>'<td data-l="'+esc(L.columns[j])+'">'+rich(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(L.notes||[]).map(n=>'<p class="t">'+rich(n)+'</p>').join('');
-function stayView(){view.innerHTML='<div class="wrap page"><h2>住宿比較</h2>'+T.lodging.map(tableHtml).join('')+'</div>'}
+const tblHtml=tb=>'<div class="tw"><table class="stack"><thead><tr>'+tb.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+tb.rows.map(r=>'<tr>'+r.map((c,j)=>'<td data-l="'+esc(tb.columns[j])+'">'+rich(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const tableHtml=L=>'<h3 class="grp">'+esc(L.heading)+'</h3>'+(L.caption?'<p class="cap">'+esc(L.caption)+'</p>':'')+(L.table?tblHtml(L.table):'')+(L.notes||[]).map(n=>'<p class="t">'+rich(n)+'</p>').join('');
+const itemHtml=it=>'<li>'+rich(it.text)+(it.sub&&it.sub.length?'<ul>'+it.sub.map(x=>'<li>'+rich(x)+'</li>').join('')+'</ul>':'')+'</li>';
+function stayView(){
+  const ls=T.lodging,cards=ls.filter(L=>L.items),rest=ls.filter(L=>!L.items);
+  view.innerHTML='<div class="wrap page"><h2>'+esc(T.lodgingTitle||'住宿')+'</h2>'+(cards.length?'<div class="ldl">'+cards.map(L=>'<div class="ldg"><h4>'+esc(L.heading)+'</h4><ul>'+L.items.map(itemHtml).join('')+'</ul></div>').join('')+'</div>':'')+rest.map(tableHtml).join('')+'</div>'}
 function render(){
   tabs.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===cur));
   const i=T.days.findIndex(d=>d.id===cur);
