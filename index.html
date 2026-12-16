@@ -45,6 +45,7 @@ button{font:inherit;color:inherit}
 .ldl{display:grid;gap:14px;margin-top:14px}
 .ldg{background:var(--ice);border-radius:16px;padding:16px 18px}
 .ldg h4{margin:0 0 8px;font-size:19px;font-weight:900}
+.ldg h4 .bk{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:1px 10px;background:var(--ok);color:#fff;margin-left:8px;vertical-align:3px;line-height:1.6;white-space:nowrap}
 .ldg ul{margin:0;padding-left:1.2em}
 .ldg li{margin:5px 0}
 .ldg li ul{margin:4px 0 2px}
@@ -305,7 +306,7 @@ const tableHtml=L=>'<h3 class="grp">'+esc(L.heading)+'</h3>'+(L.caption?'<p clas
 const itemHtml=it=>'<li>'+rich(it.text)+(it.sub&&it.sub.length?'<ul>'+it.sub.map(x=>'<li>'+rich(x)+'</li>').join('')+'</ul>':'')+'</li>';
 function stayView(){
   const ls=T.lodging,cards=ls.filter(L=>L.items),rest=ls.filter(L=>!L.items);
-  view.innerHTML='<div class="wrap page"><h2>'+esc(T.lodgingTitle||'住宿')+'</h2>'+(cards.length?'<div class="ldl">'+cards.map(L=>'<div class="ldg"><h4>'+esc(L.heading)+'</h4><ul>'+L.items.map(itemHtml).join('')+'</ul></div>').join('')+'</div>':'')+rest.map(tableHtml).join('')+'</div>'}
+  view.innerHTML='<div class="wrap page"><h2>'+esc(T.lodgingTitle||'住宿')+'</h2>'+(cards.length?'<div class="ldl">'+cards.map(L=>'<div class="ldg"><h4>'+esc(L.heading)+(L.badge?'<span class="bk">'+esc(L.badge)+'</span>':'')+'</h4><ul>'+L.items.map(itemHtml).join('')+'</ul></div>').join('')+'</div>':'')+rest.map(tableHtml).join('')+'</div>'}
 function render(){
   tabs.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===cur));
   const i=T.days.findIndex(d=>d.id===cur);
